@@ -170,23 +170,23 @@ function TodoItem(props) {
     const removeTodo = useCallback(() => {
         const currentList = String(list || '');
         const itemList = String(issue?.list || '');
-        const isSentByMe = currentList === 'out' || itemList === 'out';
         const isReceivedFromOther = currentList === 'in' || itemList === 'in';
+        const isSentByMe = !isReceivedFromOther && currentList === 'out';
         const confirmFn = typeof window === 'undefined' ? null : window.confirm;
 
-        if (isSentByMe) {
+        if (isReceivedFromOther) {
             const confirmMsg = locale === 'ja' ?
-                '他の人に依頼したタスクですが、削除してよろしいですか？' :
-                'This task was assigned to another user. Are you sure you want to delete it?';
+                '他のユーザーから依頼されたタスクです。本当に削除しますか？（削除すると送信者に通知されます）' :
+                'This task was requested by another user. Are you sure you want to delete it? The sender will be notified.';
 
             // eslint-disable-next-line no-alert
             if (typeof confirmFn === 'function' && confirmFn(confirmMsg) === false) {
                 return;
             }
-        } else if (isReceivedFromOther) {
+        } else if (isSentByMe) {
             const confirmMsg = locale === 'ja' ?
-                '他のユーザーから依頼されたタスクです。本当に削除しますか？（削除すると送信者に通知されます）' :
-                'This task was requested by another user. Are you sure you want to delete it? The sender will be notified.';
+                '他の人に依頼したタスクですが、削除してよろしいですか？' :
+                'This task was assigned to another user. Are you sure you want to delete it?';
 
             // eslint-disable-next-line no-alert
             if (typeof confirmFn === 'function' && confirmFn(confirmMsg) === false) {
