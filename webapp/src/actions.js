@@ -1,6 +1,6 @@
 import {Client4} from 'mattermost-redux/client';
-import * as TeamSelector from 'mattermost-redux/selectors/entities/teams';
-import * as UserActions from 'mattermost-redux/actions/users';
+
+import manifest from './manifest';
 
 import {
     OPEN_ASSIGNEE_MODAL,
@@ -23,136 +23,109 @@ import {
 
 import {getPluginServerRoute} from './selectors';
 
-export const openAddCard = (postID) => (dispatch) => {
-    dispatch({
-        type: OPEN_ADD_CARD,
-        postID,
-    });
-};
-
-export const closeAddCard = () => (dispatch) => {
-    dispatch({
-        type: CLOSE_ADD_CARD,
-    });
-};
-
-export const openTodoToast = (message) => (dispatch) => {
-    dispatch({
-        type: OPEN_TODO_TOAST,
-        message,
-    });
-};
-
-export const closeTodoToast = () => (dispatch) => {
-    dispatch({
-        type: CLOSE_TODO_TOAST,
-    });
-};
-
-export const getAssignee = (assignee) => (dispatch) => {
-    dispatch({
-        type: GET_ASSIGNEE,
-        assignee,
-    });
-};
-
-export const removeAssignee = () => (dispatch) => {
-    dispatch({
-        type: REMOVE_ASSIGNEE,
-    });
-};
-
-export const setEditingTodo = (issueID) => (dispatch) => {
-    dispatch({
-        type: SET_EDITING_TODO,
-        issueID,
-    });
-};
-
-export const removeEditingTodo = () => (dispatch) => {
-    dispatch({
-        type: REMOVE_EDITING_TODO,
-    });
-};
-
-export const openAssigneeModal = () => (dispatch) => {
-    dispatch({
-        type: OPEN_ASSIGNEE_MODAL,
-    });
-};
-
-export const closeAssigneeModal = () => (dispatch) => {
-    dispatch({
-        type: CLOSE_ASSIGNEE_MODAL,
-    });
-};
-
-/**
- * Stores`showRHSPlugin` action returned by
- * registerRightHandSidebarComponent in plugin initialization.
- */
-export function setShowRHSAction(showRHSPluginAction) {
-    return {
-        type: RECEIVED_SHOW_RHS_ACTION,
-        showRHSPluginAction,
-    };
-}
-
-export function setRhsVisible(payload) {
-    return {
-        type: SET_RHS_VISIBLE,
-        payload,
-    };
-}
-
 export const setTodoResponse = (issueId, status) => ({
     type: SET_TODO_RESPONSE,
     issueId,
     status,
 });
 
-export function updateRhsState(rhsState) {
+export function openAssigneeModal(assignee) {
     return {
-        type: UPDATE_RHS_STATE,
-        state: rhsState,
+        type: OPEN_ASSIGNEE_MODAL,
+        assignee,
     };
 }
 
-export const telemetry = (event, properties) => async (dispatch, getState) => {
-    await fetch(getPluginServerRoute(getState()) + '/telemetry', Client4.getOptions({
-        method: 'post',
-        body: JSON.stringify({event, properties}),
-    }));
+export function closeAssigneeModal() {
+    return {
+        type: CLOSE_ASSIGNEE_MODAL,
+    };
+}
+
+export function openTodoToast(todoToast) {
+    return {
+        type: OPEN_TODO_TOAST,
+        todoToast,
+    };
+}
+
+export function closeTodoToast() {
+    return {
+        type: CLOSE_TODO_TOAST,
+    };
+}
+
+export function openAddCard(message, postPermalink, postID) {
+    return {
+        type: OPEN_ADD_CARD,
+        message,
+        postPermalink,
+        postID,
+    };
+}
+
+export function closeAddCard() {
+    return {
+        type: CLOSE_ADD_CARD,
+    };
+}
+
+export function getAssignee(assignee) {
+    return {
+        type: GET_ASSIGNEE,
+        assignee,
+    };
+}
+
+export function removeAssignee() {
+    return {
+        type: REMOVE_ASSIGNEE,
+    };
+}
+
+export function setEditingTodo(editingTodo) {
+    return {
+        type: SET_EDITING_TODO,
+        editingTodo,
+    };
+}
+
+export function removeEditingTodo() {
+    return {
+        type: REMOVE_EDITING_TODO,
+    };
+}
+
+export const showRHSPlugin = () => (dispatch) => {
+    dispatch({
+        type: RECEIVED_SHOW_RHS_ACTION,
+    });
 };
 
-export const add = (message, postPermalink, description, sendTo, postID) => async (dispatch, getState) => {
-    await fetch(getPluginServerRoute(getState()) + '/add', Client4.getOptions({
-        method: 'post',
-        body: JSON.stringify({send_to: sendTo, message, postPermalink, description, post_id: postID}),
-    }));
+export const updateRhsState = (rhsState) => (dispatch) => {
+    dispatch({
+        type: UPDATE_RHS_STATE,
+        state: rhsState,
+    });
 };
 
-export const editIssue = (postID, message, description) => async (dispatch, getState) => {
-    await fetch(getPluginServerRoute(getState()) + '/edit', Client4.getOptions({
-        method: 'put',
-        body: JSON.stringify({id: postID, message, description}),
-    }));
-};
+export const setVisible = (visible) => ({
+    type: SET_RHS_VISIBLE,
+    visible,
+});
 
-export const changeAssignee = (id, assignee) => async (dispatch, getState) => {
-    await fetch(getPluginServerRoute(getState()) + '/change_assignment', Client4.getOptions({
-        method: 'post',
-        body: JSON.stringify({id, send_to: assignee}),
-    }));
-};
+export const setHideTeamSidebarButtons = (hide) => ({
+    type: SET_HIDE_TEAM_SIDEBAR_BUTTONS,
+    hide,
+});
 
-export const fetchAllIssueLists = (reminder = false) => async (dispatch, getState) => {
-    let data;
+export const fetchAllIssueLists = () => async (dispatch, getState) => {
+    const state = getState();
+    let data = {};
     try {
-        const resp = await fetch(getPluginServerRoute(getState()) + '/lists?reminder=' + reminder, Client4.getOptions({
+        data = await fetch(getPluginServerRoute(state) + '/list', Client4.getOptions({
             method: 'get',
-        }));
-        data = await resp.json();
+        })).then((r) => r.json());
     } catch (error) {
         return {error};
     }
@@ -165,70 +138,164 @@ export const fetchAllIssueLists = (reminder = false) => async (dispatch, getStat
     return {data};
 };
 
-export const remove = (id) => async (dispatch, getState) => {
+export const add = (message, postPermalink, description, sendTo, postID) => async (dispatch, getState) => {
     const state = getState();
-    const inIssues = state['plugins-' + require('./manifest').default.id]?.allIssues?.in || [];
-    const isIncoming = Array.isArray(inIssues) && inIssues.some((issue) => issue.id === id);
-
-    await fetch(getPluginServerRoute(state) + '/remove', Client4.getOptions({
-        method: 'post',
-        body: JSON.stringify({id}),
-    }));
-
-    if (isIncoming) {
-        dispatch(setTodoResponse(id, 'declined'));
-    }
-};
-
-export const complete = (id) => async (dispatch, getState) => {
-    await fetch(getPluginServerRoute(getState()) + '/complete', Client4.getOptions({
-        method: 'post',
-        body: JSON.stringify({id}),
-    }));
-};
-
-export const accept = (id) => async (dispatch, getState) => {
-    await fetch(getPluginServerRoute(getState()) + '/accept', Client4.getOptions({
-        method: 'post',
-        body: JSON.stringify({id}),
-    }));
-    dispatch(setTodoResponse(id, 'accepted'));
-};
-
-export const bump = (id) => async (dispatch, getState) => {
-    await fetch(getPluginServerRoute(getState()) + '/bump', Client4.getOptions({
-        method: 'post',
-        body: JSON.stringify({id}),
-    }));
-};
-
-export function autocompleteUsers(username) {
-    return async (doDispatch, getState) => {
-        const team = TeamSelector.getCurrentTeam(getState());
-        const {data} = await doDispatch(UserActions.autocompleteUsers(username, team.id));
-        return data.users.filter((user) => user.delete_at === 0);
-    };
-}
-
-export function setHideTeamSidebar(payload) {
-    return {
-        type: SET_HIDE_TEAM_SIDEBAR_BUTTONS,
-        payload,
-    };
-}
-
-export const updateConfig = () => async (dispatch, getState) => {
-    let data;
     try {
-        const resp = await fetch(getPluginServerRoute(getState()) + '/config', Client4.getOptions({
-            method: 'get',
+        await fetch(getPluginServerRoute(state) + '/add', Client4.getOptions({
+            method: 'post',
+            body: JSON.stringify({
+                message,
+                post_permalink: postPermalink,
+                description,
+                send_to: sendTo,
+                post_id: postID,
+            }),
         }));
-        data = await resp.json();
     } catch (error) {
         return {error};
     }
 
-    dispatch(setHideTeamSidebar(data.hide_team_sidebar));
+    dispatch(fetchAllIssueLists());
 
-    return {data};
+    return {data: true};
+};
+
+export const editIssue = (id, message, description) => async (dispatch, getState) => {
+    const state = getState();
+    try {
+        await fetch(getPluginServerRoute(state) + '/edit', Client4.getOptions({
+            method: 'post',
+            body: JSON.stringify({
+                id,
+                message,
+                description,
+            }),
+        }));
+    } catch (error) {
+        return {error};
+    }
+
+    dispatch(fetchAllIssueLists());
+
+    return {data: true};
+};
+
+export const changeAssignee = (id, username) => async (dispatch, getState) => {
+    const state = getState();
+    try {
+        await fetch(getPluginServerRoute(state) + '/assign', Client4.getOptions({
+            method: 'post',
+            body: JSON.stringify({
+                id,
+                username,
+            }),
+        }));
+    } catch (error) {
+        return {error};
+    }
+
+    dispatch(fetchAllIssueLists());
+
+    return {data: true};
+};
+
+export const remove = (id) => async (dispatch, getState) => {
+    const state = getState();
+    const inIssues = state['plugins-' + manifest.id]?.allIssues?.in || [];
+    const isIncoming = Array.isArray(inIssues) && inIssues.some((issue) => issue.id === id);
+
+    try {
+        await fetch(getPluginServerRoute(state) + '/remove', Client4.getOptions({
+            method: 'post',
+            body: JSON.stringify({id}),
+        }));
+    } catch (error) {
+        return {error};
+    }
+
+    if (isIncoming) {
+        dispatch(setTodoResponse(id, 'declined'));
+    }
+
+    dispatch(fetchAllIssueLists());
+
+    return {data: true};
+};
+
+export const accept = (id) => async (dispatch, getState) => {
+    const state = getState();
+    try {
+        await fetch(getPluginServerRoute(state) + '/accept', Client4.getOptions({
+            method: 'post',
+            body: JSON.stringify({id}),
+        }));
+    } catch (error) {
+        return {error};
+    }
+
+    dispatch(setTodoResponse(id, 'accepted'));
+    dispatch(fetchAllIssueLists());
+
+    return {data: true};
+};
+
+export const complete = (id) => async (dispatch, getState) => {
+    const state = getState();
+    try {
+        await fetch(getPluginServerRoute(state) + '/complete', Client4.getOptions({
+            method: 'post',
+            body: JSON.stringify({id}),
+        }));
+    } catch (error) {
+        return {error};
+    }
+
+    dispatch(fetchAllIssueLists());
+
+    return {data: true};
+};
+
+export const bump = (id) => async (dispatch, getState) => {
+    const state = getState();
+    try {
+        await fetch(getPluginServerRoute(state) + '/bump', Client4.getOptions({
+            method: 'post',
+            body: JSON.stringify({id}),
+        }));
+    } catch (error) {
+        return {error};
+    }
+
+    return {data: true};
+};
+
+export const autocompleteUsers = (input) => async (dispatch, getState) => {
+    const state = getState();
+    try {
+        const res = await fetch(getPluginServerRoute(state) + '/autocomplete?q=' + encodeURIComponent(input || ''), Client4.getOptions({
+            method: 'get',
+        }));
+        if (!res.ok) {
+            return [];
+        }
+        const data = await res.json();
+        return Array.isArray(data) ? data : [];
+    } catch (error) {
+        return [];
+    }
+};
+
+export const telemetry = (event, properties = {}) => async (dispatch, getState) => {
+    const state = getState();
+    try {
+        await fetch(getPluginServerRoute(state) + '/telemetry', Client4.getOptions({
+            method: 'post',
+            body: JSON.stringify({
+                event,
+                properties,
+            }),
+        }));
+    } catch (error) {
+        // Ignore telemetry errors
+    }
 };
