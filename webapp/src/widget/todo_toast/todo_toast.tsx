@@ -42,7 +42,7 @@ const TodoToast = ({todoToast, closeTodoToast}: TodoToastProps) => {
 
         if (!todoToast || !todoToast.message) {
             setDismissed(true);
-            return undefined;
+            return;
         }
 
         setDismissed(false);
