@@ -32,7 +32,7 @@ class PostTypeTodo extends React.PureComponent {
 
         this.state = {
             submitting: false,
-            respondedAction: null, // 'accepted' | 'declined' | null
+            respondedAction: null,
         };
     }
 
@@ -65,28 +65,28 @@ class PostTypeTodo extends React.PureComponent {
     render() {
         const {post, theme, siteURL, inIssues, respondedStatus: propRespondedStatus, t} = this.props;
         const style = getStyle(theme);
-        const props = post.props || {};
-        const issueId = props.issueId;
+        const postProps = post.props || {};
+        const issueId = postProps.issueId;
 
         const matchedInInbox = Array.isArray(inIssues) && inIssues.some((issue) => issue.id === issueId);
-        const isIncomingRequest = Boolean(issueId) && (matchedInInbox || (typeof props.message === 'string' && props.message.includes('から新しいタスク')));
+        const isIncomingRequest = Boolean(issueId) && (matchedInInbox || (typeof postProps.message === 'string' && postProps.message.includes('から新しいタスク')));
 
-        const responseStatus = this.state.respondedAction || propRespondedStatus || props.respondedStatus || null;
+        const responseStatus = this.state.respondedAction || propRespondedStatus || postProps.respondedStatus || null;
         const canRespond = isIncomingRequest && !responseStatus;
 
-        const rawMessage = typeof props.message === 'string' ? props.message.replace(/\s*%![a-zA-Z]+\([^)]*\)/g, '') : '';
+        const rawMessage = typeof postProps.message === 'string' ? postProps.message.replace(/\s*%![a-zA-Z]+\([^)]*\)/g, '') : '';
         const htmlFormattedMessage = PostUtils.formatText(rawMessage, {
             siteURL,
         });
         const message = PostUtils.messageHtmlToComponent(htmlFormattedMessage);
 
-        const htmlFormattedTodo = PostUtils.formatText(props.todo || '', {
+        const htmlFormattedTodo = PostUtils.formatText(postProps.todo || '', {
             siteURL,
         });
         const todo = PostUtils.messageHtmlToComponent(htmlFormattedTodo);
 
-        const hasDescription = typeof props.description === 'string' && props.description.trim().length > 0;
-        const htmlFormattedDescription = hasDescription ? PostUtils.formatText(props.description, {
+        const hasDescription = typeof postProps.description === 'string' && postProps.description.trim().length > 0;
+        const htmlFormattedDescription = hasDescription ? PostUtils.formatText(postProps.description, {
             siteURL,
         }) : '';
         const description = hasDescription ? PostUtils.messageHtmlToComponent(htmlFormattedDescription) : null;
@@ -106,7 +106,7 @@ class PostTypeTodo extends React.PureComponent {
                         <div style={style.heading}>
                             {message}
                         </div>
-                        {props.todo && (
+                        {postProps.todo && (
                             <div style={style.todoTitle}>
                                 {todo}
                             </div>
@@ -121,9 +121,9 @@ class PostTypeTodo extends React.PureComponent {
                                 </div>
                             </div>
                         )}
-                        {props.postPermalink && (
+                        {postProps.postPermalink && (
                             <div style={style.permalink}>
-                                <PostPermalink postPermalink={props.postPermalink}/>
+                                <PostPermalink postPermalink={postProps.postPermalink}/>
                             </div>
                         )}
                         {canRespond && (

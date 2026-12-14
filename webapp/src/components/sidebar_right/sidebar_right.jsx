@@ -94,6 +94,9 @@ class SidebarRight extends React.PureComponent {
             showInbox: true,
             showMy: true,
         });
+        if (this.props.actions && typeof this.props.actions.fetchAllIssueLists === 'function') {
+            this.props.actions.fetchAllIssueLists();
+        }
     }
 
     toggleInbox() {

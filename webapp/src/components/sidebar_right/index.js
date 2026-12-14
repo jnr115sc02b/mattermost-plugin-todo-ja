@@ -1,6 +1,7 @@
 import {connect} from 'react-redux';
 import {bindActionCreators} from 'redux';
 
+import manifest from '../../manifest';
 import {
     remove,
     complete,
@@ -14,22 +15,29 @@ import {
     telemetry,
     closeTodoToast,
 } from '../../actions';
+import {
+    getMyIssues,
+    getInIssues,
+    getOutIssues,
+    getTodoToast,
+} from '../../selectors';
 
 import SidebarRight from './sidebar_right.jsx';
 
+const {id: pluginId} = manifest;
+
 const mapStateToProps = (state) => {
-    const pluginState = state['plugins-todo'] || {};
+    const pluginState = state['plugins-' + pluginId] || {};
     return {
-        myIssues: pluginState.allIssues?.my || [],
-        inIssues: pluginState.allIssues?.in || [],
-        outIssues: pluginState.allIssues?.out || [],
-        todoToast: pluginState.todoToast || null,
+        myIssues: getMyIssues(state) || [],
+        inIssues: getInIssues(state) || [],
+        outIssues: getOutIssues(state) || [],
+        todoToast: getTodoToast(state) || null,
         rhsState: pluginState.rhsState || '',
     };
 };
 
 const mapDispatchToProps = (dispatch) => ({
-    closeTodoToast: () => dispatch(closeTodoToast()),
     actions: bindActionCreators({
         remove,
         complete,

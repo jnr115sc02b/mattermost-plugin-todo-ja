@@ -5,19 +5,18 @@ import {connect} from 'react-redux';
 import {bindActionCreators} from 'redux';
 
 import {getTodoToast} from '../../selectors';
-import {closeTodoToast, add} from '../../actions';
+import {closeTodoToast} from '../../actions';
 
 import TodoToast from './todo_toast';
 
 function mapStateToProps(state) {
     return {
-        content: getTodoToast(state),
+        todoToast: getTodoToast(state) || null,
     };
 }
 
 const mapDispatchToProps = (dispatch) => bindActionCreators({
-    close: closeTodoToast,
-    submit: add,
+    closeTodoToast,
 }, dispatch);
 
 export default connect(mapStateToProps, mapDispatchToProps)(TodoToast);

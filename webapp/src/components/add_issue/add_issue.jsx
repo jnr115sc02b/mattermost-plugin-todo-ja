@@ -143,10 +143,12 @@ class AddIssue extends React.PureComponent {
 
     onKeyDown = (e) => {
         if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
             this.submit();
         }
 
         if (e.key === 'Escape') {
+            e.preventDefault();
             this.close();
         }
     };
