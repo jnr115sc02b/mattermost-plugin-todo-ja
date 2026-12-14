@@ -1,40 +1,48 @@
-// Copyright (c) 2015-present Mattermost, Inc. All Rights Reserved.
-// See LICENSE.txt for license information.
-
 import {connect} from 'react-redux';
 import {bindActionCreators} from 'redux';
 
-import {getSiteURL, getTodoToast, getMyIssues, getInIssues, getOutIssues} from '../../selectors';
-import {remove, fetchAllIssueLists, openAssigneeModal, openAddCard, closeAddCard, complete, bump, accept, telemetry, setRhsVisible} from '../../actions';
+import {
+    remove,
+    complete,
+    accept,
+    bump,
+    fetchAllIssueLists,
+    openAddCard,
+    closeAddCard,
+    openAssigneeModal,
+    setVisible,
+    telemetry,
+    closeTodoToast,
+} from '../../actions';
 
 import SidebarRight from './sidebar_right.jsx';
 
-function mapStateToProps(state) {
+const mapStateToProps = (state) => {
+    const pluginState = state['plugins-todo'] || {};
     return {
-        myIssues: getMyIssues(state),
-        inIssues: getInIssues(state),
-        outIssues: getOutIssues(state),
-        todoToast: getTodoToast(state),
-        siteURL: getSiteURL(state),
-        rhsState: state['plugins-com.mattermost.plugin-todo'].rhsState,
+        myIssues: pluginState.allIssues?.my || [],
+        inIssues: pluginState.allIssues?.in || [],
+        outIssues: pluginState.allIssues?.out || [],
+        todoToast: pluginState.todoToast || null,
+        rhsState: pluginState.rhsState || '',
     };
-}
+};
 
-function mapDispatchToProps(dispatch) {
-    return {
-        actions: bindActionCreators({
-            remove,
-            complete,
-            accept,
-            bump,
-            fetchAllIssueLists,
-            openAddCard,
-            closeAddCard,
-            openAssigneeModal,
-            telemetry,
-            setVisible: setRhsVisible,
-        }, dispatch),
-    };
-}
+const mapDispatchToProps = (dispatch) => ({
+    closeTodoToast: () => dispatch(closeTodoToast()),
+    actions: bindActionCreators({
+        remove,
+        complete,
+        accept,
+        bump,
+        fetchAllIssueLists,
+        openAddCard,
+        closeAddCard,
+        openAssigneeModal,
+        setVisible,
+        telemetry,
+        closeTodoToast,
+    }, dispatch),
+});
 
 export default connect(mapStateToProps, mapDispatchToProps)(SidebarRight);

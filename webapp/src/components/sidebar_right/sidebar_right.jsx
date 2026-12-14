@@ -120,7 +120,7 @@ class SidebarRight extends React.PureComponent {
     handleKeypress = (e) => {
         if (e.altKey && isKeyPressed(e, Constants.KeyCodes.A)) {
             e.preventDefault();
-            this.props.actions.openAddCard('');
+            this.props.actions.openAddCard('', '', '');
         }
     };
 
@@ -131,7 +131,7 @@ class SidebarRight extends React.PureComponent {
     }
 
     addTodoItem() {
-        this.props.actions.openAddCard('');
+        this.props.actions.openAddCard('', '', '');
     }
 
     closeAddBox = () => {
@@ -275,7 +275,7 @@ class SidebarRight extends React.PureComponent {
                                 />
                             </Menu>
                         </MenuWrapper>
-                        {this.state.list === MyListName && (
+                        {(this.state.list === MyListName || this.state.list === OutListName) && addButton && (
                             <OverlayTrigger
                                 id='addOverlay'
                                 placement={'bottom'}

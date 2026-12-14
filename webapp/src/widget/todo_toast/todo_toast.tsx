@@ -39,22 +39,25 @@ const TodoToast = ({todoToast, closeTodoToast}: TodoToastProps) => {
 
     useEffect(() => {
         clearTimer();
-        setDismissed(false);
 
-        if (todoToast && todoToast.message) {
-            timerRef.current = setTimeout(() => {
-                timerRef.current = null;
-                setDismissed(true);
-                if (typeof closeTodoToast === 'function') {
-                    closeTodoToast();
-                }
-            }, TOAST_DURATION_MS);
+        if (!todoToast || !todoToast.message) {
+            setDismissed(true);
+            return undefined;
         }
+
+        setDismissed(false);
+        timerRef.current = setTimeout(() => {
+            timerRef.current = null;
+            setDismissed(true);
+            if (typeof closeTodoToast === 'function') {
+                closeTodoToast();
+            }
+        }, TOAST_DURATION_MS);
 
         return () => {
             clearTimer();
         };
-    }, [todoToast, closeTodoToast, clearTimer]);
+    }, [todoToast, todoToast?.message, todoToast?.icon, closeTodoToast, clearTimer]);
 
     const handleClose = useCallback((e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();

@@ -25,6 +25,7 @@ import {getLocaleFromState, useTranslate} from '../../i18n';
 import PostPermalink from './post_permalink';
 
 const PostUtils = window.PostUtils; // import the post utilities
+const ACTION_DELAY_MS = 5000;
 
 function TodoItem(props) {
     const {issue, theme, siteURL, accept, complete, list, remove, bump, openTodoToast, openAssigneeModal, setEditingTodo, editIssue} = props;
@@ -95,15 +96,24 @@ function TodoItem(props) {
         />
     );
 
-    const onKeyDown = (e) => {
+    const saveEditedTodo = useCallback(() => {
+        setEditTodo(false);
+        editIssue(issue.id, message, description);
+    }, [editIssue, issue.id, message, description]);
+
+    const onKeyDown = useCallback((e) => {
         if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
             saveEditedTodo();
         }
 
         if (e.key === 'Escape') {
+            e.preventDefault();
+            setMessage(issue.message);
+            setDescription(issue.description);
             setEditTodo(false);
         }
-    };
+    }, [issue.description, issue.message, saveEditedTodo]);
 
     const actionButtons = (
         <div className='todo-action-buttons'>
@@ -118,9 +128,11 @@ function TodoItem(props) {
         return () => {
             if (completeTimeout.current) {
                 clearTimeout(completeTimeout.current);
+                completeTimeout.current = null;
             }
             if (removeTimeout.current) {
                 clearTimeout(removeTimeout.current);
+                removeTimeout.current = null;
             }
         };
     }, []);
@@ -154,7 +166,7 @@ function TodoItem(props) {
         completeTimeout.current = setTimeout(() => {
             completeTimeout.current = null;
             complete(targetIssueId);
-        }, 5000);
+        }, ACTION_DELAY_MS);
     }, [complete, openTodoToast, issue.id, t, undoCompleteTodo]);
 
     const completeButton = (
@@ -203,13 +215,8 @@ function TodoItem(props) {
         removeTimeout.current = setTimeout(() => {
             removeTimeout.current = null;
             remove(targetIssueId);
-        }, 5000);
+        }, ACTION_DELAY_MS);
     }, [list, issue?.id, issue?.list, locale, remove, openTodoToast, t, undoRemoveTodo]);
-
-    const saveEditedTodo = () => {
-        setEditTodo(false);
-        editIssue(issue.id, message, description);
-    };
 
     const editAssignee = () => {
         openAssigneeModal('');
@@ -232,14 +239,14 @@ function TodoItem(props) {
                                     placeholder={t('todo.form.title_placeholder')}
                                     value={message}
                                     autoFocus={true}
-                                    onKeyDown={(e) => onKeyDown(e)}
+                                    onKeyDown={onKeyDown}
                                     onChange={(e) => setMessage(e.target.value)}
                                 />
                                 <TextareaAutosize
                                     style={style.textareaResizeDescription}
                                     placeholder={t('todo.form.description_placeholder')}
                                     value={description}
-                                    onKeyDown={(e) => onKeyDown(e)}
+                                    onKeyDown={onKeyDown}
                                     onChange={(e) => setDescription(e.target.value)}
                                 />
                             </div>

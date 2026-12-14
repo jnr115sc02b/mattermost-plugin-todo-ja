@@ -55,7 +55,7 @@ export function closeTodoToast() {
     };
 }
 
-export function openAddCard(message, postPermalink, postID) {
+export function openAddCard(message = '', postPermalink = '', postID = '') {
     return {
         type: OPEN_ADD_CARD,
         message,
@@ -83,10 +83,10 @@ export function removeAssignee() {
     };
 }
 
-export function setEditingTodo(editingTodo) {
+export function setEditingTodo(issueID) {
     return {
         type: SET_EDITING_TODO,
-        editingTodo,
+        issueID,
     };
 }
 
@@ -116,17 +116,19 @@ export const updateRhsState = (rhsState) => (dispatch) => {
 
 export const setVisible = (visible) => ({
     type: SET_RHS_VISIBLE,
-    visible,
+    payload: Boolean(visible),
 });
+
+export const setRhsVisible = setVisible;
 
 export const setHideTeamSidebarButtons = (hide) => ({
     type: SET_HIDE_TEAM_SIDEBAR_BUTTONS,
-    hide,
+    payload: Boolean(hide),
 });
 
 export const setHideTeamSidebar = (hide) => ({
     type: SET_HIDE_TEAM_SIDEBAR_BUTTONS,
-    payload: hide,
+    payload: Boolean(hide),
 });
 
 export const updateConfig = () => async (dispatch, getState) => {
@@ -152,9 +154,13 @@ export const fetchAllIssueLists = () => async (dispatch, getState) => {
     const state = getState();
     let data = {};
     try {
-        data = await fetch(getPluginServerRoute(state) + '/list', Client4.getOptions({
+        const res = await fetch(getPluginServerRoute(state) + '/lists', Client4.getOptions({
             method: 'get',
-        })).then((r) => r.json());
+        }));
+        if (!res.ok) {
+            return {error: new Error(`HTTP ${res.status}`)};
+        }
+        data = await res.json();
     } catch (error) {
         return {error};
     }
@@ -167,44 +173,50 @@ export const fetchAllIssueLists = () => async (dispatch, getState) => {
     return {data};
 };
 
-export const add = (message, postPermalink, description, sendTo, postID) => async (dispatch, getState) => {
+export const add = (message, postPermalink = '', description = '', sendTo = '', postID = '') => async (dispatch, getState) => {
     const state = getState();
     try {
-        await fetch(getPluginServerRoute(state) + '/add', Client4.getOptions({
+        const res = await fetch(getPluginServerRoute(state) + '/add', Client4.getOptions({
             method: 'post',
             body: JSON.stringify({
                 message,
-                post_permalink: postPermalink,
+                postPermalink,
                 description,
                 send_to: sendTo,
                 post_id: postID,
             }),
         }));
+        if (!res.ok) {
+            return {error: new Error(`HTTP ${res.status}`)};
+        }
     } catch (error) {
         return {error};
     }
 
-    dispatch(fetchAllIssueLists());
+    await dispatch(fetchAllIssueLists());
 
     return {data: true};
 };
 
-export const editIssue = (id, message, description) => async (dispatch, getState) => {
+export const editIssue = (id, message, description = '') => async (dispatch, getState) => {
     const state = getState();
     try {
-        await fetch(getPluginServerRoute(state) + '/edit', Client4.getOptions({
-            method: 'post',
+        const res = await fetch(getPluginServerRoute(state) + '/edit', Client4.getOptions({
+            method: 'put',
             body: JSON.stringify({
                 id,
                 message,
                 description,
             }),
         }));
+        if (!res.ok) {
+            return {error: new Error(`HTTP ${res.status}`)};
+        }
     } catch (error) {
         return {error};
     }
 
-    dispatch(fetchAllIssueLists());
+    await dispatch(fetchAllIssueLists());
 
     return {data: true};
 };
@@ -212,18 +224,21 @@ export const editIssue = (id, message, description) => async (dispatch, getState
 export const changeAssignee = (id, username) => async (dispatch, getState) => {
     const state = getState();
     try {
-        await fetch(getPluginServerRoute(state) + '/assign', Client4.getOptions({
+        const res = await fetch(getPluginServerRoute(state) + '/change_assignment', Client4.getOptions({
             method: 'post',
             body: JSON.stringify({
                 id,
-                username,
+                send_to: username,
             }),
         }));
+        if (!res.ok) {
+            return {error: new Error(`HTTP ${res.status}`)};
+        }
     } catch (error) {
         return {error};
     }
 
-    dispatch(fetchAllIssueLists());
+    await dispatch(fetchAllIssueLists());
 
     return {data: true};
 };
@@ -234,10 +249,13 @@ export const remove = (id) => async (dispatch, getState) => {
     const isIncoming = Array.isArray(inIssues) && inIssues.some((issue) => issue.id === id);
 
     try {
-        await fetch(getPluginServerRoute(state) + '/remove', Client4.getOptions({
+        const res = await fetch(getPluginServerRoute(state) + '/remove', Client4.getOptions({
             method: 'post',
             body: JSON.stringify({id}),
         }));
+        if (!res.ok) {
+            return {error: new Error(`HTTP ${res.status}`)};
+        }
     } catch (error) {
         return {error};
     }
@@ -246,7 +264,7 @@ export const remove = (id) => async (dispatch, getState) => {
         dispatch(setTodoResponse(id, 'declined'));
     }
 
-    dispatch(fetchAllIssueLists());
+    await dispatch(fetchAllIssueLists());
 
     return {data: true};
 };
@@ -254,16 +272,19 @@ export const remove = (id) => async (dispatch, getState) => {
 export const accept = (id) => async (dispatch, getState) => {
     const state = getState();
     try {
-        await fetch(getPluginServerRoute(state) + '/accept', Client4.getOptions({
+        const res = await fetch(getPluginServerRoute(state) + '/accept', Client4.getOptions({
             method: 'post',
             body: JSON.stringify({id}),
         }));
+        if (!res.ok) {
+            return {error: new Error(`HTTP ${res.status}`)};
+        }
     } catch (error) {
         return {error};
     }
 
     dispatch(setTodoResponse(id, 'accepted'));
-    dispatch(fetchAllIssueLists());
+    await dispatch(fetchAllIssueLists());
 
     return {data: true};
 };
@@ -271,15 +292,18 @@ export const accept = (id) => async (dispatch, getState) => {
 export const complete = (id) => async (dispatch, getState) => {
     const state = getState();
     try {
-        await fetch(getPluginServerRoute(state) + '/complete', Client4.getOptions({
+        const res = await fetch(getPluginServerRoute(state) + '/complete', Client4.getOptions({
             method: 'post',
             body: JSON.stringify({id}),
         }));
+        if (!res.ok) {
+            return {error: new Error(`HTTP ${res.status}`)};
+        }
     } catch (error) {
         return {error};
     }
 
-    dispatch(fetchAllIssueLists());
+    await dispatch(fetchAllIssueLists());
 
     return {data: true};
 };
@@ -287,13 +311,18 @@ export const complete = (id) => async (dispatch, getState) => {
 export const bump = (id) => async (dispatch, getState) => {
     const state = getState();
     try {
-        await fetch(getPluginServerRoute(state) + '/bump', Client4.getOptions({
+        const res = await fetch(getPluginServerRoute(state) + '/bump', Client4.getOptions({
             method: 'post',
             body: JSON.stringify({id}),
         }));
+        if (!res.ok) {
+            return {error: new Error(`HTTP ${res.status}`)};
+        }
     } catch (error) {
         return {error};
     }
+
+    await dispatch(fetchAllIssueLists());
 
     return {data: true};
 };
@@ -301,14 +330,14 @@ export const bump = (id) => async (dispatch, getState) => {
 export const autocompleteUsers = (input) => async (dispatch, getState) => {
     const state = getState();
     try {
-        const res = await fetch(getPluginServerRoute(state) + '/autocomplete?q=' + encodeURIComponent(input || ''), Client4.getOptions({
-            method: 'get',
-        }));
-        if (!res.ok) {
-            return [];
+        const users = await Client4.autocompleteUsers(input || '', '', '', {limit: 25});
+        if (Array.isArray(users)) {
+            return users;
         }
-        const data = await res.json();
-        return Array.isArray(data) ? data : [];
+        if (Array.isArray(users?.users)) {
+            return users.users;
+        }
+        return [];
     } catch (error) {
         return [];
     }

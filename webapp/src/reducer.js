@@ -44,7 +44,7 @@ const assigneeModalVisible = (state = false, action) => {
 const todoToast = (state = null, action) => {
     switch (action.type) {
     case OPEN_TODO_TOAST:
-        return action.message;
+        return action.todoToast ?? action.message ?? null;
     case CLOSE_TODO_TOAST:
         return null;
     default:
@@ -55,7 +55,7 @@ const todoToast = (state = null, action) => {
 const editingTodo = (state = null, action) => {
     switch (action.type) {
     case SET_EDITING_TODO:
-        return action.issueID;
+        return action.issueID ?? action.editingTodo ?? null;
     case REMOVE_EDITING_TODO:
         return null;
     default:
@@ -66,7 +66,7 @@ const editingTodo = (state = null, action) => {
 const currentAssignee = (state = null, action) => {
     switch (action.type) {
     case GET_ASSIGNEE:
-        return action.assignee;
+        return action.assignee ?? null;
     case REMOVE_ASSIGNEE:
         return null;
     default:
@@ -77,7 +77,7 @@ const currentAssignee = (state = null, action) => {
 const postID = (state = '', action) => {
     switch (action.type) {
     case OPEN_ADD_CARD:
-        return action.postID;
+        return action.postID || '';
     case CLOSE_ADD_CARD:
         return '';
     default:
@@ -88,7 +88,11 @@ const postID = (state = '', action) => {
 const allIssues = (state = {my: [], in: [], out: []}, action) => {
     switch (action.type) {
     case GET_ALL_ISSUES:
-        return action.data ?? state;
+        return {
+            my: Array.isArray(action.data?.my) ? action.data.my : (state.my || []),
+            in: Array.isArray(action.data?.in) ? action.data.in : (state.in || []),
+            out: Array.isArray(action.data?.out) ? action.data.out : (state.out || []),
+        };
     default:
         return state;
     }
@@ -97,7 +101,7 @@ const allIssues = (state = {my: [], in: [], out: []}, action) => {
 function rhsPluginAction(state = null, action) {
     switch (action.type) {
     case RECEIVED_SHOW_RHS_ACTION:
-        return action.showRHSPluginAction;
+        return action.showRHSPluginAction ?? null;
     default:
         return state;
     }
@@ -106,7 +110,7 @@ function rhsPluginAction(state = null, action) {
 function rhsState(state = '', action) {
     switch (action.type) {
     case UPDATE_RHS_STATE:
-        return action.state;
+        return action.state ?? '';
     default:
         return state;
     }
@@ -115,7 +119,7 @@ function rhsState(state = '', action) {
 function isRhsVisible(state = false, action) {
     switch (action.type) {
     case SET_RHS_VISIBLE:
-        return action.payload;
+        return Boolean(action.payload ?? action.visible);
     default:
         return state;
     }
@@ -124,7 +128,7 @@ function isRhsVisible(state = false, action) {
 function isTeamSidebarHidden(state = false, action) {
     switch (action.type) {
     case SET_HIDE_TEAM_SIDEBAR_BUTTONS:
-        return action.payload;
+        return Boolean(action.payload ?? action.hide);
     default:
         return state;
     }
