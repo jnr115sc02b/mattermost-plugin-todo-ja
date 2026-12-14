@@ -42,17 +42,16 @@ const TodoToast = ({todoToast, closeTodoToast}: TodoToastProps) => {
 
         if (!todoToast || !todoToast.message) {
             setDismissed(true);
-            return;
+        } else {
+            setDismissed(false);
+            timerRef.current = setTimeout(() => {
+                timerRef.current = null;
+                setDismissed(true);
+                if (typeof closeTodoToast === 'function') {
+                    closeTodoToast();
+                }
+            }, TOAST_DURATION_MS);
         }
-
-        setDismissed(false);
-        timerRef.current = setTimeout(() => {
-            timerRef.current = null;
-            setDismissed(true);
-            if (typeof closeTodoToast === 'function') {
-                closeTodoToast();
-            }
-        }, TOAST_DURATION_MS);
 
         return () => {
             clearTimer();

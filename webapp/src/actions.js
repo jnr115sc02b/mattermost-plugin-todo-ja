@@ -327,7 +327,7 @@ export const bump = (id) => async (dispatch, getState) => {
     return {data: true};
 };
 
-export const autocompleteUsers = (input) => async (dispatch) => {
+export const autocompleteUsers = (input) => async () => {
     try {
         const users = await Client4.autocompleteUsers(input || '', '', '', {limit: 25});
         if (Array.isArray(users)) {
