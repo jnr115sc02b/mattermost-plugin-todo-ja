@@ -16,6 +16,7 @@ import {
     UPDATE_RHS_STATE,
     SET_RHS_VISIBLE,
     SET_HIDE_TEAM_SIDEBAR_BUTTONS,
+    SET_TODO_RESPONSE,
 } from './action_types';
 
 const addCardVisible = (state = false, action) => {
@@ -129,6 +130,21 @@ function isTeamSidebarHidden(state = false, action) {
     }
 }
 
+const respondedIssues = (state = {}, action) => {
+    switch (action.type) {
+    case SET_TODO_RESPONSE:
+        if (!action.issueId) {
+            return state;
+        }
+        return {
+            ...state,
+            [action.issueId]: action.status,
+        };
+    default:
+        return state;
+    }
+};
+
 export default combineReducers({
     currentAssignee,
     addCardVisible,
@@ -141,4 +157,5 @@ export default combineReducers({
     rhsPluginAction,
     isRhsVisible,
     isTeamSidebarHidden,
+    respondedIssues,
 });

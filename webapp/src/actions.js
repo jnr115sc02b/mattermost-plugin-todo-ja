@@ -18,6 +18,7 @@ import {
     SET_EDITING_TODO,
     REMOVE_EDITING_TODO,
     GET_ALL_ISSUES,
+    SET_TODO_RESPONSE,
 } from './action_types';
 
 import {getPluginServerRoute} from './selectors';
@@ -104,6 +105,12 @@ export function setRhsVisible(payload) {
     };
 }
 
+export const setTodoResponse = (issueId, status) => ({
+    type: SET_TODO_RESPONSE,
+    issueId,
+    status,
+});
+
 export function updateRhsState(rhsState) {
     return {
         type: UPDATE_RHS_STATE,
@@ -159,10 +166,18 @@ export const fetchAllIssueLists = (reminder = false) => async (dispatch, getStat
 };
 
 export const remove = (id) => async (dispatch, getState) => {
-    await fetch(getPluginServerRoute(getState()) + '/remove', Client4.getOptions({
+    const state = getState();
+    const inIssues = state['plugins-' + require('./manifest').default.id]?.allIssues?.in || [];
+    const isIncoming = Array.isArray(inIssues) && inIssues.some((issue) => issue.id === id);
+
+    await fetch(getPluginServerRoute(state) + '/remove', Client4.getOptions({
         method: 'post',
         body: JSON.stringify({id}),
     }));
+
+    if (isIncoming) {
+        dispatch(setTodoResponse(id, 'declined'));
+    }
 };
 
 export const complete = (id) => async (dispatch, getState) => {
@@ -177,6 +192,7 @@ export const accept = (id) => async (dispatch, getState) => {
         method: 'post',
         body: JSON.stringify({id}),
     }));
+    dispatch(setTodoResponse(id, 'accepted'));
 };
 
 export const bump = (id) => async (dispatch, getState) => {

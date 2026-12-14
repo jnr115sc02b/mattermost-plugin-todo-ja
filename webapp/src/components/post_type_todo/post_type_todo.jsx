@@ -19,6 +19,7 @@ class PostTypeTodo extends React.PureComponent {
         theme: PropTypes.object.isRequired,
         siteURL: PropTypes.string.isRequired,
         inIssues: PropTypes.array.isRequired,
+        respondedStatus: PropTypes.string,
         t: PropTypes.func.isRequired,
         actions: PropTypes.shape({
             accept: PropTypes.func.isRequired,
@@ -36,7 +37,7 @@ class PostTypeTodo extends React.PureComponent {
     }
 
     handleAccept = async (issueId) => {
-        if (this.state.submitting || this.state.respondedAction) {
+        if (this.state.submitting || this.state.respondedAction || this.props.respondedStatus) {
             return;
         }
         this.setState({submitting: true});
@@ -49,7 +50,7 @@ class PostTypeTodo extends React.PureComponent {
     };
 
     handleDecline = async (issueId) => {
-        if (this.state.submitting || this.state.respondedAction) {
+        if (this.state.submitting || this.state.respondedAction || this.props.respondedStatus) {
             return;
         }
         this.setState({submitting: true});
@@ -62,7 +63,7 @@ class PostTypeTodo extends React.PureComponent {
     };
 
     render() {
-        const {post, theme, siteURL, inIssues, t} = this.props;
+        const {post, theme, siteURL, inIssues, respondedStatus: propRespondedStatus, t} = this.props;
         const style = getStyle(theme);
         const props = post.props || {};
         const issueId = props.issueId;
@@ -70,7 +71,7 @@ class PostTypeTodo extends React.PureComponent {
         const matchedInInbox = Array.isArray(inIssues) && inIssues.some((issue) => issue.id === issueId);
         const isIncomingRequest = Boolean(issueId) && (matchedInInbox || (typeof props.message === 'string' && props.message.includes('から新しいタスク')));
 
-        const responseStatus = this.state.respondedAction || props.respondedStatus || null;
+        const responseStatus = this.state.respondedAction || propRespondedStatus || props.respondedStatus || null;
         const canRespond = isIncomingRequest && !responseStatus;
 
         const rawMessage = typeof props.message === 'string' ? props.message.replace(/\s*%![a-zA-Z]+\([^)]*\)/g, '') : '';

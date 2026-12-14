@@ -1,16 +1,14 @@
-// Copyright (c) 2015-present Mattermost, Inc. All Rights Reserved.
-// See LICENSE.txt for license information.
-
 import {connect} from 'react-redux';
 import {bindActionCreators} from 'redux';
 
 import {remove, complete, accept, telemetry} from '../../actions';
-import {getInIssues, getSiteURL} from '../../selectors';
+import {getInIssues, getSiteURL, getRespondedIssues} from '../../selectors';
 
 import PostTypeTodo from './post_type_todo';
 
 function mapStateToProps(state, ownProps) {
     const inIssues = getInIssues(state) || [];
+    const respondedIssues = getRespondedIssues(state);
     const issueId = ownProps.post?.props?.issueId;
 
     return {
@@ -18,6 +16,7 @@ function mapStateToProps(state, ownProps) {
         inIssues,
         siteURL: getSiteURL(state),
         pendingAnswer: inIssues.some((issue) => issue.id === issueId),
+        respondedStatus: issueId ? (respondedIssues[issueId] || ownProps.post?.props?.respondedStatus || null) : null,
     };
 }
 
