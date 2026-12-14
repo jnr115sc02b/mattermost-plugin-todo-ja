@@ -102,6 +102,11 @@ export const showRHSPlugin = () => (dispatch) => {
     });
 };
 
+export const setShowRHSAction = (showRHSPluginAction) => ({
+    type: RECEIVED_SHOW_RHS_ACTION,
+    showRHSPluginAction,
+});
+
 export const updateRhsState = (rhsState) => (dispatch) => {
     dispatch({
         type: UPDATE_RHS_STATE,
@@ -118,6 +123,30 @@ export const setHideTeamSidebarButtons = (hide) => ({
     type: SET_HIDE_TEAM_SIDEBAR_BUTTONS,
     hide,
 });
+
+export const setHideTeamSidebar = (hide) => ({
+    type: SET_HIDE_TEAM_SIDEBAR_BUTTONS,
+    payload: hide,
+});
+
+export const updateConfig = () => async (dispatch, getState) => {
+    const state = getState();
+    try {
+        const res = await fetch(getPluginServerRoute(state) + '/config', Client4.getOptions({
+            method: 'get',
+        }));
+        if (!res.ok) {
+            return {};
+        }
+        const data = await res.json();
+        if (typeof data?.hide_team_sidebar === 'boolean') {
+            dispatch(setHideTeamSidebar(data.hide_team_sidebar));
+        }
+        return data;
+    } catch (error) {
+        return {};
+    }
+};
 
 export const fetchAllIssueLists = () => async (dispatch, getState) => {
     const state = getState();
